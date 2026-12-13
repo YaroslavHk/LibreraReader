@@ -2742,6 +2742,7 @@ public class DragingDialogs {
                 tabFragments.add(new BrowseFragment2());
                 tabFragments.add(new RecentFragment2());
                 tabFragments.add(new FavoritesFragment2());
+                tabFragments.add(new com.foobnix.words.WordsFragment());
 
                 TabsAdapter2 adapter = new TabsAdapter2((FragmentActivity) controller.getActivity(), tabFragments);
                 pager.setAdapter(adapter);

@@ -21,12 +21,16 @@ import android.widget.PopupWindow;
 import android.widget.Toast;
 
 import com.foobnix.android.utils.Dips;
+import com.foobnix.android.utils.LOG;
 import com.foobnix.model.AppState;
 import com.foobnix.pdf.info.DictsHelper;
+import com.foobnix.pdf.info.OutlineHelper;
 import com.foobnix.pdf.info.R;
+import com.foobnix.pdf.info.model.OutlineLinkWrapper;
 import com.foobnix.pdf.info.view.DragingDialogs;
 import com.foobnix.pdf.info.wrapper.DocumentController;
 
+import java.io.File;
 import java.util.List;
 import java.util.Locale;
 
@@ -67,7 +71,7 @@ public class WordsMenu {
             return;
         }
         final String sentence = safeSentence(controller);
-        final String book = safeTitle(controller);
+        final UnknownWords.Place book = place(controller);
         final Context c = activity;
 
         final int size = Dips.dpToPx(48);
@@ -230,12 +234,37 @@ public class WordsMenu {
         }
     }
 
-    private static String safeTitle(final DocumentController controller) {
+    public static UnknownWords.Place place(final DocumentController controller) {
+        final UnknownWords.Place p = new UnknownWords.Place();
         try {
-            final String s = controller.getTitle();
-            return s == null ? "" : s;
+            final File file = controller.getCurrentBook();
+            p.path = file == null ? "" : file.getPath();
+            final String title = controller.getTitle();
+            p.title = title == null ? "" : title;
+            if (controller.getPageCount() > 0) {
+                p.percent = controller.getPercentage();
+            }
+            p.chapter = chapter(controller);
+            if (p.chapter >= 0) {
+                final String chapter = controller.getCurrentOutline().get(p.chapter).getTitleAsString();
+                p.chapterTitle = chapter == null ? "" : chapter;
+            }
         } catch (Throwable e) {
-            return "";
+            LOG.e(e);
+        }
+        return p;
+    }
+
+    public static int chapter(final DocumentController controller) {
+        try {
+            final List<OutlineLinkWrapper> outline = controller.getCurrentOutline();
+            if (outline == null || outline.isEmpty()) {
+                return -1;
+            }
+            final int root = OutlineHelper.getRootItemByPageNumber(controller);
+            return root >= 0 && root < outline.size() ? root : -1;
+        } catch (Throwable e) {
+            return -1;
         }
     }
 

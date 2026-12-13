@@ -1984,6 +1984,7 @@ public abstract class DocumentController {
     public void setCurrentBook(final File currentBook) {
         this.currentBook = currentBook;
         AppSP.get().lastBookPath = currentBook.getPath();
+        com.foobnix.words.Reader.opened(this);
         TempHolder.get().loadingCancelled.set(false);
         LOG.d("setCurrentBook",currentBook);
     }
@@ -1994,6 +1995,9 @@ public abstract class DocumentController {
 
     public void setTitle(final String title) {
         this.title = title;
+        if (currentBook != null) {
+            com.foobnix.words.Reader.opened(this);
+        }
     }
 
     public LinkedList<Integer> getLinkHistory() {
