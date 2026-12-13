@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">Переходить между страницами скольжением пальца по строке состояния</string>
    <string name="text_size">Размер текста строки состояния</string>
    <string name="line_height">Толщина полосы прогресса</string>
+   <string name="progress_auto_color">Автоматический цвет прогресс-бара (чёрный на светлом, светлый на тёмном)</string>
+   <string name="progress_color_day">Цвет прогресс-бара (день)</string>
+   <string name="progress_color_night">Цвет прогресс-бара (ночь)</string>
+   <string name="progress_bar_hidden_hint">Прогресс-бар скрыт. Долгое нажатие на нижний край вернёт его</string>
    <string name="text_color_day">Цвет текста (\"День\")</string>
    <string name="text_color_night">Цвет текста (\"Ночь\")</string>
    <string name="st_color_day">Цвет (день)</string>

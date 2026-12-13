@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">เปิดใช้งานการย้อนกลับของหน้าเว็บโดยใช้เส้นความคืบหน้าการอ่าน</string>
    <string name="text_size">ขนาดข้อความ</string>
    <string name="line_height">ความสูงของบรรทัด</string>
+   <string name="progress_auto_color">สีแถบความคืบหน้าอัตโนมัติ (ดำบนพื้นสว่าง สว่างบนพื้นมืด)</string>
+   <string name="progress_color_day">สีแถบความคืบหน้า (กลางวัน)</string>
+   <string name="progress_color_night">สีแถบความคืบหน้า (กลางคืน)</string>
+   <string name="progress_bar_hidden_hint">ซ่อนแถบความคืบหน้าแล้ว กดค้างที่ขอบล่างเพื่อแสดงอีกครั้ง</string>
    <string name="text_color_day">สีข้อความ (กลางวัน)</string>
    <string name="text_color_night">สีข้อความ (กลางคืน)</string>
    <string name="st_color_day">สี (กลางวัน)</string>

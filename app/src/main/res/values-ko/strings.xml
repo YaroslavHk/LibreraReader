@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">상태 표시줄을 사용하여 페이지 이동</string>
    <string name="text_size">글꼴 크기</string>
    <string name="line_height">진행 바 놑이</string>
+   <string name="progress_auto_color">진행 막대 자동 색상 (밝은 배경에서는 검정, 어두운 배경에서는 밝은 색)</string>
+   <string name="progress_color_day">진행 막대 색상 (낮)</string>
+   <string name="progress_color_night">진행 막대 색상 (밤)</string>
+   <string name="progress_bar_hidden_hint">진행 막대를 숨겼습니다. 아래쪽 가장자리를 길게 누르면 다시 표시됩니다</string>
    <string name="text_color_day">텍스트 색상 (주간)</string>
    <string name="text_color_night">텍스트 색상 (야간)</string>
    <string name="st_color_day">색상(낮)</string>

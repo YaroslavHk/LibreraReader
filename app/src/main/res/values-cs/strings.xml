@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">Navigovat posuvem ve stavovém řádku</string>
    <string name="text_size">Velikost písma</string>
    <string name="line_height">Výška ukazatele průběhu</string>
+   <string name="progress_auto_color">Automatická barva ukazatele průběhu (černá na světlém, světlá na tmavém)</string>
+   <string name="progress_color_day">Barva ukazatele průběhu (den)</string>
+   <string name="progress_color_night">Barva ukazatele průběhu (noc)</string>
+   <string name="progress_bar_hidden_hint">Ukazatel průběhu je skrytý. Dlouhým stiskem spodního okraje jej znovu zobrazíte</string>
    <string name="text_color_day">Barva písma, den</string>
    <string name="text_color_night">Barva písma, noc</string>
    <string name="st_color_day">Barva (den)</string>

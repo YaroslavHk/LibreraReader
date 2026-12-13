@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">進捗状況行を使用したページめくりを有効にする</string>
    <string name="text_size">文字サイズ</string>
    <string name="line_height">行の高さ</string>
+   <string name="progress_auto_color">進捗バーの色を自動にする（明るい背景では黒、暗い背景では明るい色）</string>
+   <string name="progress_color_day">進捗バーの色（昼）</string>
+   <string name="progress_color_night">進捗バーの色（夜）</string>
+   <string name="progress_bar_hidden_hint">進捗バーを非表示にしました。下端を長押しすると再表示されます</string>
    <string name="text_color_day">テキストの色（昼）</string>
    <string name="text_color_night">テキストの色（夜）</string>
    <string name="st_color_day">色（昼）</string>

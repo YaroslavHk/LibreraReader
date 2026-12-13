@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">पढ़ने की प्रगति लाइन का उपयोग करके पृष्ठों का रिवाइंड सक्षम करें</string>
    <string name="text_size">शब्दों का आकर</string>
    <string name="line_height">रेख की ऊंचाई</string>
+   <string name="progress_auto_color">प्रगति पट्टी का स्वचालित रंग (हल्के पर काला, गहरे पर हल्का)</string>
+   <string name="progress_color_day">प्रगति पट्टी का रंग (दिन)</string>
+   <string name="progress_color_night">प्रगति पट्टी का रंग (रात)</string>
+   <string name="progress_bar_hidden_hint">प्रगति पट्टी छिपा दी गई। इसे फिर दिखाने के लिए नीचे के किनारे को देर तक दबाएँ</string>
    <string name="text_color_day">पाठ रंग (दिन)</string>
    <string name="text_color_night">पाठ रंग (रात)</string>
    <string name="st_color_day">रंग (दिन)</string>

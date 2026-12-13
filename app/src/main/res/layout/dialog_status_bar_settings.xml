@@ -243,6 +243,27 @@
             android:layout_marginTop="5dip"
             myseek:text="@string/line_height"></com.foobnix.pdf.info.view.CustomSeek>
 
+        <CheckBox
+            android:id="@+id/isProgressColorAuto"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dip"
+            android:text="@string/progress_auto_color" />
+
+        <com.foobnix.pdf.info.view.CustomColorView
+            android:id="@+id/progressColorDay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dip"
+            myseek:text="@string/progress_color_day" />
+
+        <com.foobnix.pdf.info.view.CustomColorView
+            android:id="@+id/progressColorNight"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dip"
+            myseek:text="@string/progress_color_night" />
+
         <!-- How much of the page shows through the panels, in every mode -->
         <com.foobnix.pdf.info.view.CustomSeek
             android:id="@+id/panelsTransparency"

@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">Aktifkan pengguliran halaman dengan menggunakan garis kemajuan baca</string>
    <string name="text_size">Ukuran teks</string>
    <string name="line_height">Tinggi garis</string>
+   <string name="progress_auto_color">Warna bilah kemajuan otomatis (hitam di terang, terang di gelap)</string>
+   <string name="progress_color_day">Warna bilah kemajuan (siang)</string>
+   <string name="progress_color_night">Warna bilah kemajuan (malam)</string>
+   <string name="progress_bar_hidden_hint">Bilah kemajuan disembunyikan. Tekan lama tepi bawah untuk menampilkannya lagi</string>
    <string name="text_color_day">Warna teks (hari)</string>
    <string name="text_color_night">Warna teks (malam)</string>
    <string name="st_color_day">Warna (siang)</string>

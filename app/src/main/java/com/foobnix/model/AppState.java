@@ -498,6 +498,9 @@ public class AppState {
     public boolean isShowBottomSeekBar = true;
     public boolean isShowChaptersOnProgress = true;
     public boolean isShowSubChaptersOnProgress = true;
+    public boolean isProgressColorAuto = true;
+    public int progressColorDay = Color.BLACK;
+    public int progressColorNight = Color.parseColor("#E6E6E6");
     // MuPDF is built with its 8-bit rasteriser alone (AA_BITS=8): any other level is not drawn
     public int antiAliasLevel = 8;
     /**

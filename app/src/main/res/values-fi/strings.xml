@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">Selaa sivuja edistymispalkkia pyyhkäisemällä</string>
    <string name="text_size">Tekstin koko</string>
    <string name="line_height">Korkeus</string>
+   <string name="progress_auto_color">Edistymispalkin automaattinen väri (musta vaalealla, vaalea tummalla)</string>
+   <string name="progress_color_day">Edistymispalkin väri (päivä)</string>
+   <string name="progress_color_night">Edistymispalkin väri (yö)</string>
+   <string name="progress_bar_hidden_hint">Edistymispalkki piilotettu. Näytä se uudelleen painamalla alareunaa pitkään</string>
    <string name="text_color_day">Tekstin väri (päivä)</string>
    <string name="text_color_night">Tekstin väri (yö)</string>
    <string name="st_color_day">Väri (päivä)</string>

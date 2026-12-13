@@ -143,6 +143,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">Navigate by sliding across status bar</string>
    <string name="text_size">Font size</string>
    <string name="line_height">Progress bar height</string>
+   <string name="progress_auto_color">Auto progress bar color (black on light, light on dark)</string>
+   <string name="progress_color_day">Progress bar color (day)</string>
+   <string name="progress_color_night">Progress bar color (night)</string>
+   <string name="progress_bar_hidden_hint">Progress bar hidden. Long-press the bottom edge to show it again</string>
    <string name="text_color_day">Font color, day</string>
    <string name="text_color_night">Font color, night</string>
    <string name="st_color_day">Color (day)</string>

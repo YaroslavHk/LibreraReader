@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">Навигирайте, като плъзнете през лентата на състоянието</string>
    <string name="text_size">Размер на шрифта</string>
    <string name="line_height">Височина на лентата на прогреса</string>
+   <string name="progress_auto_color">Автоматичен цвят на лентата за напредък (черен на светло, светъл на тъмно)</string>
+   <string name="progress_color_day">Цвят на лентата за напредък (ден)</string>
+   <string name="progress_color_night">Цвят на лентата за напредък (нощ)</string>
+   <string name="progress_bar_hidden_hint">Лентата за напредък е скрита. Задръжте долния ръб, за да я покажете отново</string>
    <string name="text_color_day">Цвят на шрифта, ден</string>
    <string name="text_color_night">Цвят на шрифта, нощ</string>
    <string name="st_color_day">Цвят (ден)</string>

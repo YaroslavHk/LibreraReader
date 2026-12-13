@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">Увімкнути гортання сторінок за допомогою рядка читання</string>
    <string name="text_size">Розмір тексту</string>
    <string name="line_height">Товщина лінії</string>
+   <string name="progress_auto_color">Автоматичний колір смуги прогресу (чорний на світлому, світлий на темному)</string>
+   <string name="progress_color_day">Колір смуги прогресу (день)</string>
+   <string name="progress_color_night">Колір смуги прогресу (ніч)</string>
+   <string name="progress_bar_hidden_hint">Смугу прогресу приховано. Довге натискання на нижній край поверне її</string>
    <string name="text_color_day">Колір тексту (день)</string>
    <string name="text_color_night">Колір тексту (ніч)</string>
    <string name="st_color_day">Колір (денний)</string>

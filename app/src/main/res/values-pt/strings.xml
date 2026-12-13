@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">Ativar a navegação deslizando pela linha do progresso de leitura</string>
    <string name="text_size">Tamanho do texto</string>
    <string name="line_height">Altura da barra de progresso</string>
+   <string name="progress_auto_color">Cor automática da barra de progresso (preta no claro, clara no escuro)</string>
+   <string name="progress_color_day">Cor da barra de progresso (dia)</string>
+   <string name="progress_color_night">Cor da barra de progresso (noite)</string>
+   <string name="progress_bar_hidden_hint">Barra de progresso oculta. Toque e segure a borda inferior para mostrá-la de novo</string>
    <string name="text_color_day">Cor do texto (dia)</string>
    <string name="text_color_night">Cor do texto (noite)</string>
    <string name="st_color_day">Cor (dia)</string>

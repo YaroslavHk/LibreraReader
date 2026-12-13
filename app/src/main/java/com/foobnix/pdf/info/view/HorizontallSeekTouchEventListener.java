@@ -31,6 +31,9 @@ public class HorizontallSeekTouchEventListener implements OnTouchListener {
         if (!AppState.get().isRewindEnable) {
             return false;
         }
+        if (v instanceof ProgressDraw && !((ProgressDraw) v).isBarShown()) {
+            return false;
+        }
 
         final int action = event.getAction() & MotionEvent.ACTION_MASK;
 
@@ -56,6 +59,7 @@ public class HorizontallSeekTouchEventListener implements OnTouchListener {
                     int progress = (int) (event.getX() * pages / Dips.screenWidth());
                     onSeekBarChangeListener.onProgressChanged(null, progress, true);
                     isMyAction = true;
+                    v.cancelLongPress();
                     return true;
                 }
             }

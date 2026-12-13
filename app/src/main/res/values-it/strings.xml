@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">Abilitare il riavvolgimento delle pagine utilizzando la linea di avanzamento della lettura</string>
    <string name="text_size">Dimensione del testo</string>
    <string name="line_height">Altezza della linea</string>
+   <string name="progress_auto_color">Colore automatico della barra di avanzamento (nero su chiaro, chiaro su scuro)</string>
+   <string name="progress_color_day">Colore della barra di avanzamento (giorno)</string>
+   <string name="progress_color_night">Colore della barra di avanzamento (notte)</string>
+   <string name="progress_bar_hidden_hint">Barra di avanzamento nascosta. Tieni premuto il bordo inferiore per mostrarla di nuovo</string>
    <string name="text_color_day">Colore del testo (giorno)</string>
    <string name="text_color_night">Colore del testo (notte)</string>
    <string name="st_color_day">Colore (giorno)</string>

@@ -168,6 +168,15 @@
             android:layout_margin="10dip"
             android:visibility="gone" />
 
+        <com.foobnix.pdf.info.view.ProgressDraw
+            android:id="@+id/progressDrawBottom"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/progress"
+            android:layout_alignParentBottom="true"
+            android:layout_marginLeft="15dip"
+            android:layout_marginRight="15dip"
+            android:layout_marginBottom="2dip" />
+
         <include
             android:id="@+id/seekSpeedLayot"
             layout="@layout/document_speed_bar"

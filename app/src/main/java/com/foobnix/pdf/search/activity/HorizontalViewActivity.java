@@ -407,6 +407,7 @@ public class HorizontalViewActivity extends AdsFragmentActivity implements OpenB
         overlay.setVisibility(View.VISIBLE);
 
         progressDraw = (ProgressDraw) findViewById(R.id.progressDraw);
+        progressDraw.asBottomBar(null);
 
         actionBar = (LinearLayout) findViewById(R.id.actionBar);
         bottomPanel = (LinearLayout) findViewById(R.id.bottomPanel);
@@ -1454,7 +1455,7 @@ public class HorizontalViewActivity extends AdsFragmentActivity implements OpenB
                 AppState.get().isDayNotInvert ? AppState.get().statusBarColorDay : MagicHelper.otherColor(AppState.get().statusBarColorNight, +0.2f);
         progressDraw.updateColor(progressColor);
 
-        progressDraw.getLayoutParams().height = Dips.dpToPx(AppState.get().progressLineHeight);
+        progressDraw.getLayoutParams().height = progressDraw.barHeight();
         progressDraw.requestLayout();
 
     }
@@ -1558,7 +1559,7 @@ public class HorizontalViewActivity extends AdsFragmentActivity implements OpenB
 
         pannelBookTitle.setVisibility(AppState.get().isShowPanelBookNameBookMode ? View.VISIBLE : View.GONE);
 
-        progressDraw.setVisibility(AppState.get().isShowReadingProgress ? View.VISIBLE : View.GONE);
+        progressDraw.setVisibility(View.VISIBLE);
 
         if (AppState.get().isShowToolBar) {
             pagesPower.setVisibility(AppState.get().isShowBattery ? View.VISIBLE : View.INVISIBLE);

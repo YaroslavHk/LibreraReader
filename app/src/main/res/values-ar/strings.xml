@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">تمكين ترجيع الصفحات باستخدام سطر تقدم القراءة</string>
    <string name="text_size">حجم الخط</string>
    <string name="line_height">ارتفاع خط</string>
+   <string name="progress_auto_color">لون تلقائي لشريط التقدم (أسود على الفاتح، فاتح على الداكن)</string>
+   <string name="progress_color_day">لون شريط التقدم (نهار)</string>
+   <string name="progress_color_night">لون شريط التقدم (ليل)</string>
+   <string name="progress_bar_hidden_hint">تم إخفاء شريط التقدم. اضغط مطولًا على الحافة السفلية لإظهاره مجددًا</string>
    <string name="text_color_day">لون النص (اليوم)</string>
    <string name="text_color_night">لون النص (ليل)</string>
    <string name="st_color_day">اللون (نهارًا)</string>

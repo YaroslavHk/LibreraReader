@@ -3900,6 +3900,43 @@ public class DragingDialogs {
                     statusBarColorNight.setVisibility(View.VISIBLE);
                 }
 
+                final CheckBox isProgressColorAuto = inflate.findViewById(R.id.isProgressColorAuto);
+                final CustomColorView progressColorDay = inflate.findViewById(R.id.progressColorDay);
+                final CustomColorView progressColorNight = inflate.findViewById(R.id.progressColorNight);
+                final int[] progressSwatches = {Color.BLACK, Color.parseColor("#E6E6E6"), Color.parseColor("#9E9E9E"),
+                        Color.parseColor("#3F51B5"), Color.parseColor("#2E7D32"), Color.parseColor("#C62828"), Color.parseColor("#FF8F00")};
+                progressColorDay.withDefaultColors(progressSwatches);
+                progressColorNight.withDefaultColors(progressSwatches);
+                progressColorDay.init(AppState.get().progressColorDay);
+                progressColorNight.init(AppState.get().progressColorNight);
+                isProgressColorAuto.setChecked(AppState.get().isProgressColorAuto);
+                isProgressColorAuto.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                    AppState.get().isProgressColorAuto = isChecked;
+                    if (onRefresh != null) {
+                        onRefresh.run();
+                    }
+                });
+                progressColorDay.setOnColorChanged(string -> {
+                    AppState.get().progressColorDay = Color.parseColor(string);
+                    isShowReadingProgress.setChecked(true);
+                    isProgressColorAuto.setChecked(false);
+                    if (onRefresh != null) {
+                        onRefresh.run();
+                    }
+                    return false;
+                });
+                progressColorNight.setOnColorChanged(string -> {
+                    AppState.get().progressColorNight = Color.parseColor(string);
+                    isShowReadingProgress.setChecked(true);
+                    isProgressColorAuto.setChecked(false);
+                    if (onRefresh != null) {
+                        onRefresh.run();
+                    }
+                    return false;
+                });
+                progressColorDay.setVisibility(AppState.get().isDayNotInvert ? View.VISIBLE : View.GONE);
+                progressColorNight.setVisibility(AppState.get().isDayNotInvert ? View.GONE : View.VISIBLE);
+
                 // The links in this dialog are drawn as ringed buttons, as the settings
                 // panel draws its own.
                 TintUtil.asLinkButtons(inflate);
