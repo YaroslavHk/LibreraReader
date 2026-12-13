@@ -1,143 +1,217 @@
 package com.foobnix.words;
 
-import android.app.AlertDialog;
+import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ComponentName;
 import android.content.Context;
-import android.graphics.Typeface;
-import android.text.InputType;
+import android.content.Intent;
+import android.content.pm.ActivityInfo;
+import android.content.pm.ResolveInfo;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.view.Gravity;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
+import android.widget.PopupWindow;
 import android.widget.Toast;
 
 import com.foobnix.android.utils.Dips;
 import com.foobnix.model.AppState;
+import com.foobnix.pdf.info.DictsHelper;
 import com.foobnix.pdf.info.R;
-import com.foobnix.pdf.info.view.DragingPopup;
+import com.foobnix.pdf.info.view.DragingDialogs;
 import com.foobnix.pdf.info.wrapper.DocumentController;
+
+import java.util.List;
+import java.util.Locale;
 
 public class WordsMenu {
 
-    public static void show(final FrameLayout anchor, final DocumentController controller) {
+    private static PopupWindow current;
+    private static boolean replacing;
+    private static float touchX = -1;
+    private static float touchY = -1;
+
+    public static void touch(final float rawX, final float rawY) {
+        touchX = rawX;
+        touchY = rawY;
+    }
+
+    public static void dismiss() {
+        final PopupWindow window = current;
+        current = null;
+        if (window != null && window.isShowing()) {
+            replacing = true;
+            try {
+                window.dismiss();
+            } catch (Throwable ignored) {
+            } finally {
+                replacing = false;
+            }
+        }
+    }
+
+    public static void show(final FrameLayout anchor, final DocumentController controller, final Runnable reloadUI) {
+        dismiss();
         final String selected = AppState.get().selectedText == null ? "" : AppState.get().selectedText.trim();
         if (selected.isEmpty()) {
             return;
         }
-        final String sentence = safeSentence(controller);
-        final String book = safeTitle(controller);
-        final Context c = anchor.getContext();
-
-        new DragingPopup(c.getString(R.string.text), anchor, 300, 260) {
-            @Override public View getContentView(LayoutInflater inflater) {
-                final int pad = Dips.dpToPx(10);
-
-                final LinearLayout root = new LinearLayout(c);
-                root.setOrientation(LinearLayout.VERTICAL);
-                root.setPadding(pad, pad / 2, pad, pad / 2);
-
-                final TextView text = new TextView(c);
-                text.setText(selected);
-                text.setTextSize(17);
-                text.setTypeface(Typeface.DEFAULT_BOLD);
-                text.setMaxLines(4);
-                text.setTextIsSelectable(true);
-                root.addView(text);
-
-                final TextView translation = new TextView(c);
-                translation.setTextSize(16);
-                translation.setPadding(0, pad / 2, 0, pad / 2);
-                translation.setTextIsSelectable(true);
-                translation.setVisibility(View.GONE);
-                final ScrollView scroll = new ScrollView(c);
-                scroll.addView(translation);
-                root.addView(scroll, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
-
-                final LinearLayout buttons = new LinearLayout(c);
-                buttons.setOrientation(LinearLayout.HORIZONTAL);
-                buttons.setGravity(Gravity.CENTER_VERTICAL);
-                root.addView(buttons, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-
-                final boolean marked = UnknownWords.get().contains(selected);
-                final TextView mark = button(c, marked ? "Снять пометку" : "Отметить");
-                final TextView translate = button(c, "Перевести");
-                final TextView copy = button(c, "Копировать");
-                buttons.addView(mark, weight());
-                buttons.addView(translate, weight());
-                buttons.addView(copy, weight());
-
-                mark.setOnClickListener(v -> {
-                    if (UnknownWords.get().contains(selected)) {
-                        UnknownWords.get().remove(selected);
-                        Toast.makeText(c, "Пометка снята", Toast.LENGTH_SHORT).show();
-                    } else {
-                        UnknownWords.get().add(selected, sentence, null, book);
-                    }
-                    closeDialog();
-                    refresh(controller);
-                });
-
-                translate.setOnClickListener(v -> runTranslate(c, controller, selected, sentence, book, translation));
-
-                copy.setOnClickListener(v -> {
-                    final ClipboardManager clipboard = (ClipboardManager) c.getSystemService(Context.CLIPBOARD_SERVICE);
-                    clipboard.setPrimaryClip(ClipData.newPlainText("text", selected));
-                    Toast.makeText(c, c.getString(R.string.copied_text), Toast.LENGTH_SHORT).show();
-                    closeDialog();
-                    controller.clearSelectedText();
-                });
-                return root;
-            }
-        }.show("words", true).setOnCloseListener(() -> {
-            AppState.get().selectedText = null;
-            controller.clearSelectedText();
-        });
-    }
-
-    private static void runTranslate(final Context c, final DocumentController controller, final String selected,
-                                     final String sentence, final String book, final TextView out) {
-        if (DeepL.getKey(c).isEmpty()) {
-            askKey(c, () -> runTranslate(c, controller, selected, sentence, book, out));
+        final Activity activity = controller.getActivity();
+        if (activity == null || activity.isFinishing()) {
             return;
         }
-        out.setVisibility(View.VISIBLE);
-        out.setText("Перевожу…");
-        final boolean single = UnknownWords.isWord(selected);
-        DeepL.translate(c, selected, single ? sentence : null, (result, error) -> {
-            if (result == null) {
-                out.setText(error);
-                return;
+        final String sentence = safeSentence(controller);
+        final String book = safeTitle(controller);
+        final Context c = activity;
+
+        final int size = Dips.dpToPx(48);
+        final int pad = Dips.dpToPx(11);
+        final boolean dark = !AppState.get().isDayNotInvert;
+        final int iconColor = dark ? Color.WHITE : Color.BLACK;
+
+        final LinearLayout bar = new LinearLayout(c);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        final GradientDrawable bg = new GradientDrawable();
+        bg.setColor(dark ? 0xF0303030 : 0xF8FFFFFF);
+        bg.setCornerRadius(Dips.dpToPx(8));
+        bg.setStroke(Dips.dpToPx(1), dark ? 0x40FFFFFF : 0x30000000);
+        bar.setBackground(bg);
+
+        final PopupWindow window = new PopupWindow(bar, LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT, false);
+        window.setOutsideTouchable(true);
+        window.setElevation(Dips.dpToPx(6));
+        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+
+        final boolean marked = UnknownWords.get().contains(selected);
+        final ImageView mark = button(c, marked ? R.drawable.glyphicons_17_bin : R.drawable.glyphicons_695_text_background,
+                marked ? "Снять пометку" : "Отметить", marked ? iconColor : Color.parseColor(UnknownWords.COLOR), size, pad);
+        final ImageView translate = button(c, R.drawable.glyphicons_580_translate, "Перевести", iconColor, size, pad);
+        final ImageView copy = button(c, R.drawable.glyphicons_614_copy, "Копировать", iconColor, size, pad);
+        bar.addView(mark);
+        bar.addView(translate);
+        bar.addView(copy);
+
+        window.setOnDismissListener(() -> {
+            if (current == window) {
+                current = null;
             }
-            out.setText(result);
-            if (single) {
-                UnknownWords.get().add(selected, sentence, result, book);
-                refresh(controller);
+            if (!replacing) {
+                controller.clearSelectedText();
             }
         });
+
+        mark.setOnClickListener(v -> {
+            if (UnknownWords.get().contains(selected)) {
+                UnknownWords.get().remove(selected);
+            } else {
+                UnknownWords.get().add(selected, sentence, null, book);
+            }
+            window.dismiss();
+            refresh(controller);
+        });
+
+        translate.setOnClickListener(v -> {
+            if (UnknownWords.isWord(selected)) {
+                UnknownWords.get().add(selected, sentence, null, book);
+            }
+            if (openDeepLApp(activity, selected)) {
+                window.dismiss();
+                return;
+            }
+            if (AppState.get().isRememberDictionary) {
+                window.dismiss();
+                DictsHelper.runIntent(activity, anchor, selected);
+                return;
+            }
+            replacing = true;
+            try {
+                window.dismiss();
+            } finally {
+                replacing = false;
+            }
+            AppState.get().selectedText = selected;
+            DragingDialogs.dialogSelectTextOriginal(anchor, controller, reloadUI);
+        });
+
+        copy.setOnClickListener(v -> {
+            final ClipboardManager clipboard = (ClipboardManager) c.getSystemService(Context.CLIPBOARD_SERVICE);
+            clipboard.setPrimaryClip(ClipData.newPlainText(c.getString(R.string.copied_text), selected));
+            Toast.makeText(c, c.getString(R.string.copied_text), Toast.LENGTH_SHORT).show();
+            window.dismiss();
+        });
+
+        bar.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        final int w = bar.getMeasuredWidth();
+        final int h = bar.getMeasuredHeight();
+        final View root = activity.getWindow().getDecorView();
+        final int screenW = root.getWidth();
+        final int screenH = root.getHeight();
+        final int gap = Dips.dpToPx(28);
+
+        float px = touchX;
+        float py = touchY;
+        final View end = activity.findViewById(R.id.anchorY);
+        if (end != null && end.getVisibility() == View.VISIBLE && end.getWidth() > 0) {
+            final int[] loc = new int[2];
+            end.getLocationOnScreen(loc);
+            px = loc[0];
+            py = loc[1];
+        }
+        if (px < 0 || py < 0) {
+            px = screenW / 2f;
+            py = screenH / 2f;
+        }
+        int x = (int) (px - w / 2f);
+        int y = (int) (py + gap);
+        if (y + h > screenH - Dips.dpToPx(8)) {
+            y = (int) (py - gap - h);
+        }
+        x = Math.max(Dips.dpToPx(4), Math.min(x, screenW - w - Dips.dpToPx(4)));
+        y = Math.max(Dips.dpToPx(4), y);
+
+        current = window;
+        try {
+            window.showAtLocation(root, Gravity.NO_GRAVITY, x, y);
+        } catch (Throwable e) {
+            current = null;
+        }
     }
 
-    public static void askKey(final Context c, final Runnable then) {
-        final EditText input = new EditText(c);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
-        input.setHint("xxxxxxxx-xxxx-…:fx");
-        input.setText(DeepL.getKey(c));
-        new AlertDialog.Builder(c)
-                .setTitle("Ключ DeepL API")
-                .setMessage("Ключ из личного кабинета DeepL (Account → API Keys). Хранится только на этом телефоне.")
-                .setView(input)
-                .setPositiveButton(android.R.string.ok, (d, w) -> {
-                    DeepL.setKey(c, input.getText().toString());
-                    if (then != null && !DeepL.getKey(c).isEmpty()) {
-                        then.run();
-                    }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+    private static boolean openDeepLApp(final Activity activity, final String text) {
+        final Intent intent = new Intent(Intent.ACTION_PROCESS_TEXT);
+        intent.setType("text/plain");
+        final List<ResolveInfo> apps = DictsHelper.resolveInfosList(intent, activity.getPackageManager());
+        if (apps == null) {
+            return false;
+        }
+        for (ResolveInfo app : apps) {
+            final ActivityInfo info = app.activityInfo;
+            if (info == null || !info.packageName.toLowerCase(Locale.US).contains("deepl")) {
+                continue;
+            }
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                intent.addCategory(Intent.CATEGORY_LAUNCHER);
+            }
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+            intent.setComponent(new ComponentName(info.applicationInfo.packageName, info.name));
+            intent.putExtra(Intent.EXTRA_TEXT, text);
+            intent.putExtra(Intent.EXTRA_PROCESS_TEXT, text);
+            intent.putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, text);
+            try {
+                activity.startActivity(intent);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+        return false;
     }
 
     private static void refresh(final DocumentController controller) {
@@ -165,17 +239,19 @@ public class WordsMenu {
         }
     }
 
-    private static TextView button(final Context c, final String label) {
-        final TextView b = new TextView(c, null, 0, R.style.textLink);
-        b.setText(label);
-        b.setGravity(Gravity.CENTER);
-        b.setTextSize(15);
-        b.setMinHeight(Dips.dpToPx(44));
+    private static ImageView button(final Context c, final int icon, final String label, final int color,
+                                    final int size, final int pad) {
+        final ImageView b = new ImageView(c);
+        b.setImageResource(icon);
+        b.setColorFilter(color);
+        b.setPadding(pad, pad, pad, pad);
+        b.setContentDescription(label);
         b.setBackgroundResource(android.R.drawable.list_selector_background);
+        b.setLayoutParams(new LinearLayout.LayoutParams(size, size));
+        b.setOnLongClickListener(v -> {
+            Toast.makeText(c, label, Toast.LENGTH_SHORT).show();
+            return true;
+        });
         return b;
-    }
-
-    private static LinearLayout.LayoutParams weight() {
-        return new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
     }
 }

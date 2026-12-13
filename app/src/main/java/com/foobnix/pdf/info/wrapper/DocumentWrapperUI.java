@@ -524,6 +524,7 @@ public class DocumentWrapperUI {
     }
 
     public void onLongPress(MotionEvent ev) {
+        com.foobnix.words.WordsMenu.touch(ev.getRawX(), ev.getRawY());
         if (dc.isTextFormat() && TxtUtils.isFooterNote(AppState.get().selectedText)) {
             DragingDialogs.dialogFooterNotes(anchor, dc, new Runnable() {
 

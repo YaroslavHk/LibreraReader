@@ -1691,6 +1691,15 @@ public class DragingDialogs {
         dialogSelectText(anchor, controller, withAnnotation1, reloadUI, null);
     }
 
+    private static boolean originalSelectText;
+
+    public static void dialogSelectTextOriginal(final FrameLayout anchor,
+                                                final DocumentController controller,
+                                                final Runnable reloadUI) {
+        originalSelectText = true;
+        dialogSelectText(anchor, controller, true, reloadUI, null);
+    }
+
     /** The same dialog for a mark already in the book: its buttons change that mark. */
     public static void dialogEditMark(final FrameLayout anchor,
                                       final DocumentController controller,
@@ -1714,8 +1723,8 @@ public class DragingDialogs {
                                          boolean withAnnotation1,
                                          final Runnable reloadUI,
                                          final MessageEditMark edit) {
-        if (edit == null) {
-            com.foobnix.words.WordsMenu.show(anchor, controller);
+        if (edit == null && !originalSelectText) {
+            com.foobnix.words.WordsMenu.show(anchor, controller, reloadUI);
             return;
         }
         final boolean withAnnotation = AppsConfig.isPDF_DRAW_ENABLE() && withAnnotation1;
@@ -2404,6 +2413,7 @@ public class DragingDialogs {
 
                  setOnCloseListener(new Runnable() {
             @Override public void run() {
+                originalSelectText = false;
                 AppState.get().selectedText = null;
             }
         });
