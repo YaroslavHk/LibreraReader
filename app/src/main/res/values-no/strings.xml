@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">Aktiver tilbakespoling av sider ved hjelp av lesefremdriftslinjen</string>
    <string name="text_size">Tekststørrelse</string>
    <string name="line_height">Linjehøyde</string>
+   <string name="progress_auto_color">Automatisk farge på fremdriftslinjen (svart på lyst, lys på mørkt)</string>
+   <string name="progress_color_day">Farge på fremdriftslinjen (dag)</string>
+   <string name="progress_color_night">Farge på fremdriftslinjen (natt)</string>
+   <string name="progress_bar_hidden_hint">Fremdriftslinjen er skjult. Trykk lenge på nederkanten for å vise den igjen</string>
    <string name="text_color_day">Tekstfarge (dag)</string>
    <string name="text_color_night">Tekstfarge (natt)</string>
    <string name="st_color_day">Farge (dag)</string>

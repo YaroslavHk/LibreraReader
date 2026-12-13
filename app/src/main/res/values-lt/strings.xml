@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">Peršokti puslapius skaitymo progreso linijoje</string>
    <string name="text_size">Teksto dydis</string>
    <string name="line_height">Brūkšnio aukštis</string>
+   <string name="progress_auto_color">Automatinė eigos juostos spalva (juoda ant šviesaus, šviesi ant tamsaus)</string>
+   <string name="progress_color_day">Eigos juostos spalva (diena)</string>
+   <string name="progress_color_night">Eigos juostos spalva (naktis)</string>
+   <string name="progress_bar_hidden_hint">Eigos juosta paslėpta. Ilgai paspauskite apatinį kraštą, kad ji vėl būtų rodoma</string>
    <string name="text_color_day">Teksto spalva (dienos režimas)</string>
    <string name="text_color_night">Teksto spalva (nakties režimas)</string>
    <string name="st_color_day">Spalva (diena)</string>

@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">Orriak pasa aurrerapenaren barran</string>
    <string name="text_size">Letraren tamaina</string>
    <string name="line_height">Aurrerapen barraren altuera</string>
+   <string name="progress_auto_color">Aurrerapen-barraren kolore automatikoa (beltza argian, argia ilunean)</string>
+   <string name="progress_color_day">Aurrerapen-barraren kolorea (eguna)</string>
+   <string name="progress_color_night">Aurrerapen-barraren kolorea (gaua)</string>
+   <string name="progress_bar_hidden_hint">Aurrerapen-barra ezkutatuta. Sakatu luze beheko ertza berriro erakusteko</string>
    <string name="text_color_day">Letraren kolorea (egunez)</string>
    <string name="text_color_night">Letraren kolorea (gauez)</string>
    <string name="st_color_day">Kolorea (eguna)</string>

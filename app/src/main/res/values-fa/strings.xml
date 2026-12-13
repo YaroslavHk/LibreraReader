@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">بازخوانی صفحات با استفاده از خط پیشرفت خواندن را فعال کنید</string>
    <string name="text_size">اندازه متن</string>
    <string name="line_height">ارتفاع خط</string>
+   <string name="progress_auto_color">رنگ خودکار نوار پیشرفت (سیاه روی روشن، روشن روی تیره)</string>
+   <string name="progress_color_day">رنگ نوار پیشرفت (روز)</string>
+   <string name="progress_color_night">رنگ نوار پیشرفت (شب)</string>
+   <string name="progress_bar_hidden_hint">نوار پیشرفت پنهان شد. برای نمایش دوباره، لبه پایین را لمس طولانی کنید</string>
    <string name="text_color_day">رنگ متن (روز)</string>
    <string name="text_color_night">رنگ متن (شب)</string>
    <string name="st_color_day">رنگ (روز)</string>

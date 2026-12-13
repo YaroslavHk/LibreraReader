@@ -1,5 +1,7 @@
 package org.ebookdroid.core;
 
+import com.foobnix.pdf.info.model.BookCSS;
+
 import android.graphics.Rect;
 import android.graphics.RectF;
 
@@ -104,6 +106,7 @@ public class VScrollController extends AbstractScrollController {
         final int height = getHeight();
         final AppBook bookSettings = SettingsManager.getBookSettings();
         final PageAlign pageAlign = DocumentViewMode.getPageAlign(bookSettings);
+        final int gap = BookCSS.get().isTextFormat() ? 0 : 3;
 
         if (changedPage == null) {
             float heightAccum = 0;
@@ -111,7 +114,7 @@ public class VScrollController extends AbstractScrollController {
                 final RectF pageBounds = calcPageBounds(pageAlign, page.getAspectRatio(), width, height);
                 pageBounds.offset(0, heightAccum);
                 page.setBounds(pageBounds);
-                heightAccum += pageBounds.height() + 3;
+                heightAccum += pageBounds.height() + gap;
             }
         } else {
             float heightAccum = changedPage.getBounds(1.0f).top;
@@ -119,7 +122,7 @@ public class VScrollController extends AbstractScrollController {
                 final RectF pageBounds = calcPageBounds(pageAlign, page.getAspectRatio(), width, height);
                 pageBounds.offset(0, heightAccum);
                 page.setBounds(pageBounds);
-                heightAccum += pageBounds.height() + 3;
+                heightAccum += pageBounds.height() + gap;
             }
         }
     }

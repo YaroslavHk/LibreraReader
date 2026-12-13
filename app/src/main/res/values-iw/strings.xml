@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">אפשר הרצה אחורה של דפים באמצעות קו התקדמות הקריאה</string>
    <string name="text_size">גודל טקסט</string>
    <string name="line_height">גובה קו</string>
+   <string name="progress_auto_color">צבע אוטומטי לסרגל ההתקדמות (שחור על בהיר, בהיר על כהה)</string>
+   <string name="progress_color_day">צבע סרגל ההתקדמות (יום)</string>
+   <string name="progress_color_night">צבע סרגל ההתקדמות (לילה)</string>
+   <string name="progress_bar_hidden_hint">סרגל ההתקדמות הוסתר. לחיצה ארוכה על הקצה התחתון תציג אותו שוב</string>
    <string name="text_color_day">צבע טקסט (יום)</string>
    <string name="text_color_night">צבע טקסט (לילה)</string>
    <string name="st_color_day">צבע (יום)</string>

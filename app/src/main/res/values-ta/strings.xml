@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">நிலைப்பட்டியின் குறுக்கே சறுக்குவதன் மூலம் செல்லவும்</string>
    <string name="text_size">எழுத்துரு அளவு</string>
    <string name="line_height">முன்னேற்றப் பட்டியின் உயரம்</string>
+   <string name="progress_auto_color">முன்னேற்றப் பட்டையின் தானியங்கு நிறம் (வெளிர் பின்னணியில் கருப்பு, இருண்டதில் வெளிர்)</string>
+   <string name="progress_color_day">முன்னேற்றப் பட்டையின் நிறம் (பகல்)</string>
+   <string name="progress_color_night">முன்னேற்றப் பட்டையின் நிறம் (இரவு)</string>
+   <string name="progress_bar_hidden_hint">முன்னேற்றப் பட்டை மறைக்கப்பட்டது. மீண்டும் காட்ட கீழ் விளிம்பை நீண்ட நேரம் அழுத்தவும்</string>
    <string name="text_color_day">எழுத்துரு நிறம்,பகல் நிலை</string>
    <string name="text_color_night">எழுத்துரு நிறம்,இரவு நிலை</string>
    <string name="st_color_day">நிறம் (நாள்)</string>

@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">Bật tua lại trang bằng cách sử dụng dòng tiến trình đọc</string>
    <string name="text_size">Cỡ chữ</string>
    <string name="line_height">Chiều cao giữa các dòng</string>
+   <string name="progress_auto_color">Màu thanh tiến độ tự động (đen trên nền sáng, sáng trên nền tối)</string>
+   <string name="progress_color_day">Màu thanh tiến độ (ngày)</string>
+   <string name="progress_color_night">Màu thanh tiến độ (đêm)</string>
+   <string name="progress_bar_hidden_hint">Đã ẩn thanh tiến độ. Nhấn giữ cạnh dưới để hiện lại</string>
    <string name="text_color_day">Màu văn bản (ngày)</string>
    <string name="text_color_night">Màu văn bản (ban đêm)</string>
    <string name="st_color_day">Màu sắc (ngày)</string>

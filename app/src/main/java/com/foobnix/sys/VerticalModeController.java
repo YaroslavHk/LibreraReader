@@ -839,6 +839,10 @@ public class VerticalModeController extends DocumentController {
         if (progress.getVisibility() == View.VISIBLE) {
             value = value - progress.getHeight();
         }
+        View progressBottom = activity.findViewById(R.id.progressDrawBottom);
+        if (progressBottom != null && progressBottom.getVisibility() == View.VISIBLE && AppState.get().isShowReadingProgress) {
+            value = value - progressBottom.getHeight();
+        }
 
         return value;
     }

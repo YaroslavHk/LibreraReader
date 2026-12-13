@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">Navega lliscant per la barra d\'estat</string>
    <string name="text_size">Mida de la lletra</string>
    <string name="line_height">Alçada de la barra de progrés</string>
+   <string name="progress_auto_color">Color automàtic de la barra de progrés (negre sobre clar, clar sobre fosc)</string>
+   <string name="progress_color_day">Color de la barra de progrés (dia)</string>
+   <string name="progress_color_night">Color de la barra de progrés (nit)</string>
+   <string name="progress_bar_hidden_hint">Barra de progrés amagada. Manteniu premuda la vora inferior per tornar-la a mostrar</string>
    <string name="text_color_day">Color de la lletra, dia</string>
    <string name="text_color_night">Color de la lletra, nit</string>
    <string name="st_color_day">Color (dia)</string>

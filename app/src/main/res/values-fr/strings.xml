@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">Activer le rembobinage des pages en utilisant la ligne de progression de lecture</string>
    <string name="text_size">Taille du texte</string>
    <string name="line_height">Hauteur de la ligne</string>
+   <string name="progress_auto_color">Couleur automatique de la barre de progression (noire sur clair, claire sur sombre)</string>
+   <string name="progress_color_day">Couleur de la barre de progression (jour)</string>
+   <string name="progress_color_night">Couleur de la barre de progression (nuit)</string>
+   <string name="progress_bar_hidden_hint">Barre de progression masquée. Appuyez longuement sur le bord inférieur pour l\'afficher à nouveau</string>
    <string name="text_color_day">Couleur du texte (jour)</string>
    <string name="text_color_night">Couleur du texte (nuit)</string>
    <string name="st_color_day">Couleur (jour)</string>

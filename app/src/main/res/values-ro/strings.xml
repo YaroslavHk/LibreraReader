@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">Activați derularea înapoi a paginilor utilizând linia progresului citirii</string>
    <string name="text_size">Mărimea textului</string>
    <string name="line_height">Inaltimea liniei</string>
+   <string name="progress_auto_color">Culoare automată a barei de progres (neagră pe deschis, deschisă pe închis)</string>
+   <string name="progress_color_day">Culoarea barei de progres (zi)</string>
+   <string name="progress_color_night">Culoarea barei de progres (noapte)</string>
+   <string name="progress_bar_hidden_hint">Bara de progres a fost ascunsă. Apăsați lung marginea de jos pentru a o afișa din nou</string>
    <string name="text_color_day">Culoarea textului (zi)</string>
    <string name="text_color_night">Culoarea textului (noapte)</string>
    <string name="st_color_day">Culoare (zi)</string>

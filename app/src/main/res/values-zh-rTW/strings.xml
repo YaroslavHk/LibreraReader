@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">可拖曳進度條</string>
    <string name="text_size">字體大小</string>
    <string name="line_height">進度條高</string>
+   <string name="progress_auto_color">自動進度列顏色（淺色背景為黑色，深色背景為淺色）</string>
+   <string name="progress_color_day">進度列顏色（日間）</string>
+   <string name="progress_color_night">進度列顏色（夜間）</string>
+   <string name="progress_bar_hidden_hint">進度列已隱藏。長按底部邊緣可重新顯示</string>
    <string name="text_color_day">字體顏色（白天）</string>
    <string name="text_color_night">字體顏色（夜晚）</string>
    <string name="st_color_day">顏色（白天）</string>

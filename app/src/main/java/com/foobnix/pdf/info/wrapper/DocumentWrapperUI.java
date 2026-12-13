@@ -351,7 +351,7 @@ public class DocumentWrapperUI {
     };
     ImageView anchorX, anchorY;
     DrawView drawView;
-    ProgressDraw progressDraw;
+    ProgressDraw progressDraw, progressDrawBottom;
     public View.OnClickListener onHideShowToolBar = new View.OnClickListener() {
 
         @Override
@@ -895,6 +895,7 @@ public class DocumentWrapperUI {
         cut.underline(AppSP.get().isCut);
 
         progressDraw.updateProgress(current - 1);
+        progressDrawBottom.updateProgress(current - 1);
 
         if (AppState.get().inactivityTime > 0) {
             dc.getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -1443,6 +1444,8 @@ public class DocumentWrapperUI {
 //        });
 
         progressDraw = (ProgressDraw) a.findViewById(R.id.progressDraw);
+        progressDrawBottom = (ProgressDraw) a.findViewById(R.id.progressDrawBottom);
+        progressDrawBottom.asBottomBar(null);
 
         AppState.get().isAutoScroll = false;
 
@@ -1589,6 +1592,9 @@ public class DocumentWrapperUI {
         progressDraw.updateColor(progressColor);
         progressDraw.getLayoutParams().height = Dips.dpToPx(AppState.get().progressLineHeight);
         progressDraw.requestLayout();
+        progressDrawBottom.updateColor(progressColor);
+        progressDrawBottom.getLayoutParams().height = progressDrawBottom.barHeight();
+        progressDrawBottom.requestLayout();
 
         // textSize
         final int titleTextSize = dc.isMusicianMode() ? AppState.get().statusBarTextSizeMusician : AppState.get().statusBarTextSizeAdv;
@@ -1896,11 +1902,12 @@ public class DocumentWrapperUI {
         }
 
 
-        if (musicianBare || AppState.get().isShowReadingProgress && AppState.get().isEditMode) {
+        if (!dc.isMusicianMode() || musicianBare || AppState.get().isShowReadingProgress && AppState.get().isEditMode) {
             progressDraw.setVisibility(View.GONE);
         } else {
             progressDraw.setVisibility(AppState.get().isShowReadingProgress ? View.VISIBLE : View.GONE);
         }
+        progressDrawBottom.setVisibility(dc.isMusicianMode() ? View.GONE : View.VISIBLE);
 
 
         toolBarButton.setVisibility(dc.isMusicianMode() ? View.GONE : View.VISIBLE);
@@ -2439,8 +2446,10 @@ public class DocumentWrapperUI {
             updateUI();
 
             progressDraw.updatePageCount(dc.getPageCount() - 1);
+            progressDrawBottom.updatePageCount(dc.getPageCount() - 1);
             titleBar.setOnTouchListener(new HorizontallSeekTouchEventListener(onSeek, dc.getPageCount(), false));
             progressDraw.setOnTouchListener(new HorizontallSeekTouchEventListener(onSeek, dc.getPageCount(), false));
+            progressDrawBottom.setOnTouchListener(new HorizontallSeekTouchEventListener(onSeek, dc.getPageCount(), false));
 
         }
     };
@@ -2455,8 +2464,11 @@ public class DocumentWrapperUI {
 
                     progressDraw.updateDivs(list);
                     progressDraw.updatePageCount(dc.getPageCount() - 1);
+                    progressDrawBottom.updateDivs(list);
+                    progressDrawBottom.updatePageCount(dc.getPageCount() - 1);
                     titleBar.setOnTouchListener(new HorizontallSeekTouchEventListener(onSeek, dc.getPageCount(), false));
                     progressDraw.setOnTouchListener(new HorizontallSeekTouchEventListener(onSeek, dc.getPageCount(), false));
+                    progressDrawBottom.setOnTouchListener(new HorizontallSeekTouchEventListener(onSeek, dc.getPageCount(), false));
 //                    if (TxtUtils.isListEmpty(list)) {
 //                        TintUtil.setTintImageWithAlpha(onDocDontext, Color.LTGRAY);
 //                    }

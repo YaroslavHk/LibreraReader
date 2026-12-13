@@ -141,6 +141,10 @@
    <string name="enable_rewind_of_pages_using_the_read_progress_line">Navigation durch streichen über den Lesefortschritt</string>
    <string name="text_size">Textgröße</string>
    <string name="line_height">Zeilenhöhe</string>
+   <string name="progress_auto_color">Automatische Farbe der Fortschrittsleiste (schwarz auf hell, hell auf dunkel)</string>
+   <string name="progress_color_day">Farbe der Fortschrittsleiste (Tag)</string>
+   <string name="progress_color_night">Farbe der Fortschrittsleiste (Nacht)</string>
+   <string name="progress_bar_hidden_hint">Fortschrittsleiste ausgeblendet. Halten Sie den unteren Rand gedrückt, um sie wieder anzuzeigen</string>
    <string name="text_color_day">Textfarbe (Tag)</string>
    <string name="text_color_night">Textfarbe (Nacht)</string>
    <string name="st_color_day">Farbe (Tag)</string>
