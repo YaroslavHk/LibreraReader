@@ -3,10 +3,15 @@ package com.foobnix.words;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ActivityInfo;
+import android.content.pm.ResolveInfo;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -21,6 +26,9 @@ import com.foobnix.pdf.info.DictsHelper;
 import com.foobnix.pdf.info.R;
 import com.foobnix.pdf.info.view.DragingDialogs;
 import com.foobnix.pdf.info.wrapper.DocumentController;
+
+import java.util.List;
+import java.util.Locale;
 
 public class WordsMenu {
 
@@ -113,6 +121,10 @@ public class WordsMenu {
             if (UnknownWords.isWord(selected)) {
                 UnknownWords.get().add(selected, sentence, null, book);
             }
+            if (openDeepLApp(activity, selected)) {
+                window.dismiss();
+                return;
+            }
             if (AppState.get().isRememberDictionary) {
                 window.dismiss();
                 DictsHelper.runIntent(activity, anchor, selected);
@@ -170,6 +182,36 @@ public class WordsMenu {
         } catch (Throwable e) {
             current = null;
         }
+    }
+
+    private static boolean openDeepLApp(final Activity activity, final String text) {
+        final Intent intent = new Intent(Intent.ACTION_PROCESS_TEXT);
+        intent.setType("text/plain");
+        final List<ResolveInfo> apps = DictsHelper.resolveInfosList(intent, activity.getPackageManager());
+        if (apps == null) {
+            return false;
+        }
+        for (ResolveInfo app : apps) {
+            final ActivityInfo info = app.activityInfo;
+            if (info == null || !info.packageName.toLowerCase(Locale.US).contains("deepl")) {
+                continue;
+            }
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                intent.addCategory(Intent.CATEGORY_LAUNCHER);
+            }
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+            intent.setComponent(new ComponentName(info.applicationInfo.packageName, info.name));
+            intent.putExtra(Intent.EXTRA_TEXT, text);
+            intent.putExtra(Intent.EXTRA_PROCESS_TEXT, text);
+            intent.putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, text);
+            try {
+                activity.startActivity(intent);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+        return false;
     }
 
     private static void refresh(final DocumentController controller) {
