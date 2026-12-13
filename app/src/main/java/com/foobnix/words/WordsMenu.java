@@ -16,9 +16,12 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.net.URLEncoder;
+
 import com.foobnix.android.utils.Dips;
 import com.foobnix.model.AppState;
 import com.foobnix.pdf.info.R;
+import com.foobnix.pdf.info.view.DragingDialogs;
 import com.foobnix.pdf.info.view.DragingPopup;
 import com.foobnix.pdf.info.wrapper.DocumentController;
 
@@ -82,7 +85,18 @@ public class WordsMenu {
                     refresh(controller);
                 });
 
-                translate.setOnClickListener(v -> runTranslate(c, controller, selected, sentence, book, translation));
+                translate.setOnClickListener(v -> {
+                    if (DeepL.getKey(c).isEmpty()) {
+                        if (UnknownWords.isWord(selected)) {
+                            UnknownWords.get().add(selected, sentence, null, book);
+                        }
+                        closeDialog();
+                        refresh(controller);
+                        openSite(anchor, selected);
+                        return;
+                    }
+                    runTranslate(c, controller, selected, sentence, book, translation);
+                });
 
                 copy.setOnClickListener(v -> {
                     final ClipboardManager clipboard = (ClipboardManager) c.getSystemService(Context.CLIPBOARD_SERVICE);
@@ -101,10 +115,6 @@ public class WordsMenu {
 
     private static void runTranslate(final Context c, final DocumentController controller, final String selected,
                                      final String sentence, final String book, final TextView out) {
-        if (DeepL.getKey(c).isEmpty()) {
-            askKey(c, () -> runTranslate(c, controller, selected, sentence, book, out));
-            return;
-        }
         out.setVisibility(View.VISIBLE);
         out.setText("Перевожу…");
         final boolean single = UnknownWords.isWord(selected);
@@ -119,6 +129,16 @@ public class WordsMenu {
                 refresh(controller);
             }
         });
+    }
+
+    private static void openSite(final FrameLayout anchor, final String text) {
+        String encoded;
+        try {
+            encoded = URLEncoder.encode(text, "UTF-8").replace("+", "%20");
+        } catch (Exception e) {
+            encoded = text;
+        }
+        DragingDialogs.dialogWebView(anchor, "https://www.deepl.com/translator#en/ru/" + encoded);
     }
 
     public static void askKey(final Context c, final Runnable then) {
