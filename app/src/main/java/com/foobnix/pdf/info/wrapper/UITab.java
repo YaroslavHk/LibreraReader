@@ -26,7 +26,8 @@ public enum UITab {
     OpdsFragment(5, OpdsFragment2.PAIR.first, OpdsFragment2.PAIR.second, OpdsFragment2.class, true), //
     PrefFragment(6, PrefFragment2.PAIR.first, PrefFragment2.PAIR.second, PrefFragment2.class, true), //
     //CloudsFragment(7, CloudsFragment2.PAIR.first, CloudsFragment2.PAIR.second, CloudsFragment2.class, true), //
-    GoogleDrive2Fragment(7, GoogleDriveFragment2.PAIR.first, GoogleDriveFragment2.PAIR.second, GoogleDriveFragment2.class, true); //
+    GoogleDrive2Fragment(7, GoogleDriveFragment2.PAIR.first, GoogleDriveFragment2.PAIR.second, GoogleDriveFragment2.class, true), //
+    WordsFragment(8, com.foobnix.words.WordsFragment.PAIR.first, com.foobnix.words.WordsFragment.PAIR.second, com.foobnix.words.WordsFragment.class, true); //
 
     public int index;
     private int name;
@@ -69,7 +70,10 @@ public enum UITab {
 
     public static List<UITab> getOrdered() {
         synchronized (AppState.get().tabsOrder9) {
-            String input = AppState.get().tabsOrder9;
+            String input = withMissingTabs(AppState.get().tabsOrder9);
+            if (!input.equals(AppState.get().tabsOrder9)) {
+                AppState.get().tabsOrder9 = input;
+            }
             LOG.d("getOrdered", input);
             List<UITab> list = new ArrayList<UITab>();
             for (String pair : input.split(",")) {
@@ -82,6 +86,19 @@ public enum UITab {
             }
             return list;
         }
+    }
+
+    private static String withMissingTabs(String order) {
+        if (order == null || order.isEmpty()) {
+            return order;
+        }
+        String result = order;
+        for (UITab tab : values()) {
+            if (!("," + result).contains("," + tab.index + "#")) {
+                result += "," + tab.index + "#1";
+            }
+        }
+        return result;
     }
 
     public static int getCurrentTabIndex(UITab tab) {

@@ -1,6 +1,7 @@
 package com.foobnix.words;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.RectF;
 
 import com.foobnix.LibreraApp;
@@ -35,12 +36,61 @@ public class UnknownWords {
         MARK.setType(AnnotationType.HIGHLIGHT);
     }
 
+    public static final int HIGHLIGHT_ALL = 0;
+    public static final int HIGHLIGHT_BOOK = 1;
+    public static final int HIGHLIGHT_OFF = 2;
+
+    public static final int SORT_NEWEST = 0;
+    public static final int SORT_OLDEST = 1;
+    public static final int SORT_ABC = 2;
+
+    public static class Place {
+        public String path = "";
+        public String title = "";
+        public int chapter = -1;
+        public String chapterTitle = "";
+        public float percent;
+        public long time;
+
+        boolean sameBook(final String otherPath, final String otherTitle) {
+            if (!path.isEmpty() && otherPath != null && !otherPath.isEmpty()) {
+                return path.equals(otherPath);
+            }
+            return path.isEmpty() && !title.isEmpty() && title.equals(otherTitle);
+        }
+    }
+
     public static class Entry {
         public String text = "";
         public String sentence = "";
         public String translation = "";
-        public String book = "";
         public long time;
+        public final List<Place> places = new ArrayList<Place>();
+
+        public Place first() {
+            return places.isEmpty() ? null : places.get(0);
+        }
+
+        public Place in(final String path, final String title) {
+            for (Place p : places) {
+                if (p.sameBook(path, title)) {
+                    return p;
+                }
+            }
+            return null;
+        }
+
+        public boolean inChapter(final String path, final String title, final int chapter) {
+            if (chapter < 0) {
+                return false;
+            }
+            for (Place p : places) {
+                if (p.chapter == chapter && p.sameBook(path, title)) {
+                    return true;
+                }
+            }
+            return false;
+        }
 
         public String key() {
             return normalize(text);
@@ -54,8 +104,12 @@ public class UnknownWords {
     private static UnknownWords instance;
 
     private final File file;
+    private final SharedPreferences prefs;
     private final List<Entry> entries = new ArrayList<Entry>();
     private volatile Set<String> keys = Collections.emptySet();
+    private volatile Set<String> bookKeys = Collections.emptySet();
+    private String activePath = "";
+    private String activeTitle = "";
 
     public static synchronized UnknownWords get() {
         if (instance == null) {
@@ -66,6 +120,7 @@ public class UnknownWords {
 
     private UnknownWords(final Context context) {
         file = new File(context.getFilesDir(), "unknown-words.json");
+        prefs = context.getSharedPreferences("unknown-words", Context.MODE_PRIVATE);
         load();
     }
 
@@ -145,7 +200,45 @@ public class UnknownWords {
         return matchKey(normalize(text), keys) != null;
     }
 
-    public synchronized void add(final String text, final String sentence, final String translation, final String book) {
+    public int getHighlight() {
+        return prefs.getInt("highlight", HIGHLIGHT_ALL);
+    }
+
+    public void setHighlight(final int mode) {
+        prefs.edit().putInt("highlight", mode).apply();
+    }
+
+    public int getSort() {
+        return prefs.getInt("sort", SORT_NEWEST);
+    }
+
+    public void setSort(final int mode) {
+        prefs.edit().putInt("sort", mode).apply();
+    }
+
+    public int getScope() {
+        return prefs.getInt("scope", 1);
+    }
+
+    public void setScope(final int scope) {
+        prefs.edit().putInt("scope", scope).apply();
+    }
+
+    public synchronized void setActiveBook(final String path, final String title) {
+        activePath = path == null ? "" : path;
+        activeTitle = title == null ? "" : title;
+        rebuildKeys();
+    }
+
+    public synchronized String getActivePath() {
+        return activePath;
+    }
+
+    public synchronized String getActiveTitle() {
+        return activeTitle;
+    }
+
+    public synchronized void add(final String text, final String sentence, final String translation, final Place place) {
         final String key = normalize(text);
         if (key.isEmpty()) {
             return;
@@ -169,8 +262,17 @@ public class UnknownWords {
         if (translation != null && !translation.trim().isEmpty()) {
             found.translation = translation.trim();
         }
-        if (book != null && !book.isEmpty() && found.book.isEmpty()) {
-            found.book = book;
+        if (place != null && (!place.path.isEmpty() || !place.title.isEmpty())) {
+            final Place known = found.in(place.path, place.title);
+            if (known == null) {
+                place.time = System.currentTimeMillis();
+                found.places.add(place);
+            } else if (known.path.isEmpty() && !place.path.isEmpty()) {
+                known.path = place.path;
+                known.chapter = place.chapter;
+                known.chapterTitle = place.chapterTitle;
+                known.percent = place.percent;
+            }
         }
         changed();
     }
@@ -191,13 +293,35 @@ public class UnknownWords {
         return removed;
     }
 
+    public synchronized boolean removeAll(final List<Entry> gone) {
+        final Set<String> wanted = new HashSet<String>();
+        for (Entry e : gone) {
+            wanted.add(e.key());
+        }
+        boolean removed = false;
+        for (int i = entries.size() - 1; i >= 0; i--) {
+            if (wanted.contains(entries.get(i).key())) {
+                entries.remove(i);
+                removed = true;
+            }
+        }
+        if (removed) {
+            changed();
+        }
+        return removed;
+    }
+
     public synchronized List<Entry> list() {
         return new ArrayList<Entry>(entries);
     }
 
     public List<RectF> rectsOn(final TextWord[][] lines) {
         final List<RectF> result = new ArrayList<RectF>();
-        final Set<String> set = keys;
+        final int mode = getHighlight();
+        if (mode == HIGHLIGHT_OFF) {
+            return result;
+        }
+        final Set<String> set = mode == HIGHLIGHT_BOOK ? bookKeys : keys;
         if (lines == null || set.isEmpty()) {
             return result;
         }
@@ -217,9 +341,9 @@ public class UnknownWords {
         return result;
     }
 
-    public String exportText() {
+    public static String exportText(final List<Entry> list) {
         final StringBuilder out = new StringBuilder();
-        for (Entry e : list()) {
+        for (Entry e : list) {
             out.append(e.text);
             if (!e.translation.isEmpty()) {
                 out.append(" — ").append(e.translation);
@@ -233,14 +357,23 @@ public class UnknownWords {
     }
 
     private void changed() {
-        final Set<String> next = new HashSet<String>();
+        rebuildKeys();
+        save();
+    }
+
+    private void rebuildKeys() {
+        final Set<String> all = new HashSet<String>();
+        final Set<String> book = new HashSet<String>();
         for (Entry e : entries) {
             if (e.isWord()) {
-                next.add(e.key());
+                all.add(e.key());
+                if (e.in(activePath, activeTitle) != null) {
+                    book.add(e.key());
+                }
             }
         }
-        keys = next;
-        save();
+        keys = all;
+        bookKeys = book;
     }
 
     private synchronized void load() {
@@ -255,8 +388,26 @@ public class UnknownWords {
                     e.text = o.optString("text");
                     e.sentence = o.optString("sentence");
                     e.translation = o.optString("translation");
-                    e.book = o.optString("book");
                     e.time = o.optLong("time");
+                    final JSONArray places = o.optJSONArray("places");
+                    if (places != null) {
+                        for (int j = 0; j < places.length(); j++) {
+                            final JSONObject po = places.getJSONObject(j);
+                            final Place p = new Place();
+                            p.path = po.optString("path");
+                            p.title = po.optString("title");
+                            p.chapter = po.optInt("chapter", -1);
+                            p.chapterTitle = po.optString("chapterTitle");
+                            p.percent = (float) po.optDouble("percent", 0);
+                            p.time = po.optLong("time");
+                            e.places.add(p);
+                        }
+                    } else if (!o.optString("book").isEmpty()) {
+                        final Place p = new Place();
+                        p.title = o.optString("book");
+                        p.time = e.time;
+                        e.places.add(p);
+                    }
                     if (!e.text.isEmpty()) {
                         entries.add(e);
                     }
@@ -265,13 +416,7 @@ public class UnknownWords {
         } catch (Throwable e) {
             LOG.e(e);
         }
-        final Set<String> next = new HashSet<String>();
-        for (Entry e : entries) {
-            if (e.isWord()) {
-                next.add(e.key());
-            }
-        }
-        keys = next;
+        rebuildKeys();
     }
 
     private synchronized void save() {
@@ -282,8 +427,19 @@ public class UnknownWords {
                 o.put("text", e.text);
                 o.put("sentence", e.sentence);
                 o.put("translation", e.translation);
-                o.put("book", e.book);
                 o.put("time", e.time);
+                final JSONArray places = new JSONArray();
+                for (Place p : e.places) {
+                    final JSONObject po = new JSONObject();
+                    po.put("path", p.path);
+                    po.put("title", p.title);
+                    po.put("chapter", p.chapter);
+                    po.put("chapterTitle", p.chapterTitle);
+                    po.put("percent", (double) p.percent);
+                    po.put("time", p.time);
+                    places.put(po);
+                }
+                o.put("places", places);
                 array.put(o);
             }
             final File tmp = new File(file.getPath() + ".tmp");
