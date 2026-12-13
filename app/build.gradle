@@ -103,8 +103,6 @@ android {
         debug {
             debuggable = true
             signingConfig = signingConfigs.forkDebug
-            applicationIdSuffix = '.words'
-            manifestPlaceholders = [appName: "Librera Words"]
         }
     }
 
@@ -132,9 +130,9 @@ android {
         fdroid {
             minSdk = libs.versions.minSdk.get().toInteger()
             dimension = "version"
-            applicationId = "com.foobnix.pro.pdf.reader"
+            applicationId = "com.foobnix.pro.pdf.reader.words"
             manifestPlaceholders = [
-                    appName      : "Librera FD",
+                    appName      : "Librera Words",
                     appIcon      : "@mipmap/icon_pdf_pro",
                     appRoundIcon : "@mipmap/icon_pdf_pro",
                     appWebClientId: "",

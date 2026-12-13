@@ -1872,6 +1872,7 @@ public class PageImaveView extends View {
 
         @Override
         public void onLongPress(MotionEvent e) {
+            com.foobnix.words.WordsMenu.touch(e.getRawX(), e.getRawY());
             isIgronerClick = true;
 
             if (AppState.get().isSelectTexByTouch) {

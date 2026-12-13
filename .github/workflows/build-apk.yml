@@ -1,4 +1,4 @@
-name: Build debug APK
+name: Build APK
 
 on:
   push:
@@ -56,7 +56,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: native-out
-          key: native-${{ env.ABI }}-${{ env.MUPDF_VERSION }}-${{ hashFiles('Builder/jni/**', 'Builder/link_to_mupdf_1.28.6.sh') }}
+          key: native-full-${{ env.ABI }}-${{ env.MUPDF_VERSION }}-${{ hashFiles('Builder/jni/**', 'Builder/link_to_mupdf_1.28.6.sh') }}
 
       - name: Build native libraries
         if: steps.native-cache.outputs.cache-hit != 'true'
@@ -72,16 +72,17 @@ jobs:
                  link_to_mupdf_${MUPDF_VERSION}.sh
           ./link_to_mupdf_${MUPDF_VERSION}.sh
           mkdir -p ../native-out/$ABI
-          cp -p mupdf-${MUPDF_VERSION}/platform/librera/libs-nomupdf/$ABI/*.so ../native-out/$ABI/
+          cp -p mupdf-${MUPDF_VERSION}/platform/librera/libs/$ABI/*.so ../native-out/$ABI/
           ls -la ../native-out/$ABI
 
       - name: Place native libraries
         run: |
           rm -rf app/src/main/jniLibs app/src/noMupdf/jniLibs
-          mkdir -p app/src/noMupdf/jniLibs
-          cp -r native-out/$ABI app/src/noMupdf/jniLibs/
+          mkdir -p app/src/main/jniLibs
+          cp -r native-out/$ABI app/src/main/jniLibs/
+          ls -la app/src/main/jniLibs/$ABI
 
-      - name: Prepare Gradle files for the fdroidW build
+      - name: Prepare Gradle files for the fdroid build
         run: |
           sed -i -e '/libDepFree/d' -e '/libDepPro/d' -e '/foojay/d' settings.gradle.kts
           sed -i -e '/enable = true/d' -e '/_appGdriveKey/d' -e '/_admob/d' -e '/googleServices/d' -e '/dep_/d' app/build.gradle
@@ -89,12 +90,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Build APK
-        run: ./gradlew --no-configuration-cache :app:assembleFdroidWDebug
+        run: ./gradlew --no-configuration-cache :app:assembleFdroidRelease
 
       - uses: actions/upload-artifact@v4
         with:
-          name: librera-words-debug-apk
-          path: app/build/outputs/apk/fdroidW/debug/*.apk
+          name: librera-words-apk
+          path: app/build/outputs/apk/fdroid/release/*.apk
           if-no-files-found: error
 
       - name: Publish APK as the latest-debug release
@@ -102,9 +103,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/fdroidW/debug/*.apk librera-words.apk
+          cp app/build/outputs/apk/fdroid/release/*.apk librera-words.apk
           TAG="latest-${GITHUB_REF_NAME//\//-}"
           gh release delete "$TAG" --yes --cleanup-tag || true
           gh release create "$TAG" librera-words.apk --prerelease --target "$GITHUB_SHA" \
             --title "Librera Words ($GITHUB_REF_NAME, ${GITHUB_SHA::7})" \
-            --notes "Debug APK from $GITHUB_REF_NAME at $GITHUB_SHA"
+            --notes "APK (MuPDF, release) from $GITHUB_REF_NAME at $GITHUB_SHA"

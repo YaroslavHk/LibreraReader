@@ -1,163 +1,177 @@
 package com.foobnix.words;
 
-import android.app.AlertDialog;
+import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.graphics.Typeface;
-import android.text.InputType;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
+import android.widget.PopupMenu;
+import android.widget.PopupWindow;
 import android.widget.Toast;
 
-import java.net.URLEncoder;
-
 import com.foobnix.android.utils.Dips;
+import com.foobnix.model.AppData;
 import com.foobnix.model.AppState;
 import com.foobnix.pdf.info.R;
 import com.foobnix.pdf.info.view.DragingDialogs;
-import com.foobnix.pdf.info.view.DragingPopup;
 import com.foobnix.pdf.info.wrapper.DocumentController;
+
+import java.util.Map;
 
 public class WordsMenu {
 
+    private static PopupWindow current;
+    private static boolean replacing;
+    private static float touchX = -1;
+    private static float touchY = -1;
+
+    public static void touch(final float rawX, final float rawY) {
+        touchX = rawX;
+        touchY = rawY;
+    }
+
+    public static void dismiss() {
+        final PopupWindow window = current;
+        current = null;
+        if (window != null && window.isShowing()) {
+            replacing = true;
+            try {
+                window.dismiss();
+            } catch (Throwable ignored) {
+            } finally {
+                replacing = false;
+            }
+        }
+    }
+
     public static void show(final FrameLayout anchor, final DocumentController controller) {
+        dismiss();
         final String selected = AppState.get().selectedText == null ? "" : AppState.get().selectedText.trim();
         if (selected.isEmpty()) {
             return;
         }
+        final Activity activity = controller.getActivity();
+        if (activity == null || activity.isFinishing()) {
+            return;
+        }
         final String sentence = safeSentence(controller);
         final String book = safeTitle(controller);
-        final Context c = anchor.getContext();
+        final Context c = activity;
 
-        new DragingPopup(c.getString(R.string.text), anchor, 300, 260) {
-            @Override public View getContentView(LayoutInflater inflater) {
-                final int pad = Dips.dpToPx(10);
+        final int size = Dips.dpToPx(48);
+        final int pad = Dips.dpToPx(11);
+        final boolean dark = !AppState.get().isDayNotInvert;
+        final int iconColor = dark ? Color.WHITE : Color.BLACK;
 
-                final LinearLayout root = new LinearLayout(c);
-                root.setOrientation(LinearLayout.VERTICAL);
-                root.setPadding(pad, pad / 2, pad, pad / 2);
+        final LinearLayout bar = new LinearLayout(c);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        final GradientDrawable bg = new GradientDrawable();
+        bg.setColor(dark ? 0xF0303030 : 0xF8FFFFFF);
+        bg.setCornerRadius(Dips.dpToPx(8));
+        bg.setStroke(Dips.dpToPx(1), dark ? 0x40FFFFFF : 0x30000000);
+        bar.setBackground(bg);
 
-                final TextView text = new TextView(c);
-                text.setText(selected);
-                text.setTextSize(17);
-                text.setTypeface(Typeface.DEFAULT_BOLD);
-                text.setMaxLines(4);
-                text.setTextIsSelectable(true);
-                root.addView(text);
+        final PopupWindow window = new PopupWindow(bar, LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT, false);
+        window.setOutsideTouchable(true);
+        window.setElevation(Dips.dpToPx(6));
+        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 
-                final TextView translation = new TextView(c);
-                translation.setTextSize(16);
-                translation.setPadding(0, pad / 2, 0, pad / 2);
-                translation.setTextIsSelectable(true);
-                translation.setVisibility(View.GONE);
-                final ScrollView scroll = new ScrollView(c);
-                scroll.addView(translation);
-                root.addView(scroll, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        final boolean marked = UnknownWords.get().contains(selected);
+        final ImageView mark = button(c, marked ? R.drawable.glyphicons_17_bin : R.drawable.glyphicons_695_text_background,
+                marked ? "Снять пометку" : "Отметить", marked ? iconColor : Color.parseColor(UnknownWords.COLOR), size, pad);
+        final ImageView translate = button(c, R.drawable.glyphicons_580_translate, "Перевести", iconColor, size, pad);
+        final ImageView copy = button(c, R.drawable.glyphicons_614_copy, "Копировать", iconColor, size, pad);
+        bar.addView(mark);
+        bar.addView(translate);
+        bar.addView(copy);
 
-                final LinearLayout buttons = new LinearLayout(c);
-                buttons.setOrientation(LinearLayout.HORIZONTAL);
-                buttons.setGravity(Gravity.CENTER_VERTICAL);
-                root.addView(buttons, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-
-                final boolean marked = UnknownWords.get().contains(selected);
-                final TextView mark = button(c, marked ? "Снять пометку" : "Отметить");
-                final TextView translate = button(c, "Перевести");
-                final TextView copy = button(c, "Копировать");
-                buttons.addView(mark, weight());
-                buttons.addView(translate, weight());
-                buttons.addView(copy, weight());
-
-                mark.setOnClickListener(v -> {
-                    if (UnknownWords.get().contains(selected)) {
-                        UnknownWords.get().remove(selected);
-                        Toast.makeText(c, "Пометка снята", Toast.LENGTH_SHORT).show();
-                    } else {
-                        UnknownWords.get().add(selected, sentence, null, book);
-                    }
-                    closeDialog();
-                    refresh(controller);
-                });
-
-                translate.setOnClickListener(v -> {
-                    if (DeepL.getKey(c).isEmpty()) {
-                        if (UnknownWords.isWord(selected)) {
-                            UnknownWords.get().add(selected, sentence, null, book);
-                        }
-                        closeDialog();
-                        refresh(controller);
-                        openSite(anchor, selected);
-                        return;
-                    }
-                    runTranslate(c, controller, selected, sentence, book, translation);
-                });
-
-                copy.setOnClickListener(v -> {
-                    final ClipboardManager clipboard = (ClipboardManager) c.getSystemService(Context.CLIPBOARD_SERVICE);
-                    clipboard.setPrimaryClip(ClipData.newPlainText("text", selected));
-                    Toast.makeText(c, c.getString(R.string.copied_text), Toast.LENGTH_SHORT).show();
-                    closeDialog();
-                    controller.clearSelectedText();
-                });
-                return root;
+        window.setOnDismissListener(() -> {
+            if (current == window) {
+                current = null;
             }
-        }.show("words", true).setOnCloseListener(() -> {
-            AppState.get().selectedText = null;
-            controller.clearSelectedText();
-        });
-    }
-
-    private static void runTranslate(final Context c, final DocumentController controller, final String selected,
-                                     final String sentence, final String book, final TextView out) {
-        out.setVisibility(View.VISIBLE);
-        out.setText("Перевожу…");
-        final boolean single = UnknownWords.isWord(selected);
-        DeepL.translate(c, selected, single ? sentence : null, (result, error) -> {
-            if (result == null) {
-                out.setText(error);
-                return;
-            }
-            out.setText(result);
-            if (single) {
-                UnknownWords.get().add(selected, sentence, result, book);
-                refresh(controller);
+            if (!replacing) {
+                controller.clearSelectedText();
             }
         });
-    }
 
-    private static void openSite(final FrameLayout anchor, final String text) {
-        String encoded;
-        try {
-            encoded = URLEncoder.encode(text, "UTF-8").replace("+", "%20");
-        } catch (Exception e) {
-            encoded = text;
+        mark.setOnClickListener(v -> {
+            if (UnknownWords.get().contains(selected)) {
+                UnknownWords.get().remove(selected);
+            } else {
+                UnknownWords.get().add(selected, sentence, null, book);
+            }
+            window.dismiss();
+            refresh(controller);
+        });
+
+        translate.setOnClickListener(v -> {
+            if (UnknownWords.isWord(selected)) {
+                UnknownWords.get().add(selected, sentence, null, book);
+            }
+            anchor.removeAllViews();
+            final PopupMenu popupMenu = new PopupMenu(c, v);
+            final Map<String, String> providers = AppData.get().getWebDictionaries(selected);
+            for (final String name : providers.keySet()) {
+                popupMenu.getMenu().add(name).setOnMenuItemClickListener(item -> {
+                    final String url = providers.get(name).trim();
+                    window.dismiss();
+                    DragingDialogs.dialogWebView(anchor, url);
+                    return false;
+                });
+            }
+            popupMenu.show();
+        });
+
+        copy.setOnClickListener(v -> {
+            final ClipboardManager clipboard = (ClipboardManager) c.getSystemService(Context.CLIPBOARD_SERVICE);
+            clipboard.setPrimaryClip(ClipData.newPlainText(c.getString(R.string.copied_text), selected));
+            Toast.makeText(c, c.getString(R.string.copied_text), Toast.LENGTH_SHORT).show();
+            window.dismiss();
+        });
+
+        bar.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        final int w = bar.getMeasuredWidth();
+        final int h = bar.getMeasuredHeight();
+        final View root = activity.getWindow().getDecorView();
+        final int screenW = root.getWidth();
+        final int screenH = root.getHeight();
+        final int gap = Dips.dpToPx(28);
+
+        float px = touchX;
+        float py = touchY;
+        final View end = activity.findViewById(R.id.anchorY);
+        if (end != null && end.getVisibility() == View.VISIBLE && end.getWidth() > 0) {
+            final int[] loc = new int[2];
+            end.getLocationOnScreen(loc);
+            px = loc[0];
+            py = loc[1];
         }
-        DragingDialogs.dialogWebView(anchor, "https://www.deepl.com/translator#en/ru/" + encoded);
-    }
+        if (px < 0 || py < 0) {
+            px = screenW / 2f;
+            py = screenH / 2f;
+        }
+        int x = (int) (px - w / 2f);
+        int y = (int) (py + gap);
+        if (y + h > screenH - Dips.dpToPx(8)) {
+            y = (int) (py - gap - h);
+        }
+        x = Math.max(Dips.dpToPx(4), Math.min(x, screenW - w - Dips.dpToPx(4)));
+        y = Math.max(Dips.dpToPx(4), y);
 
-    public static void askKey(final Context c, final Runnable then) {
-        final EditText input = new EditText(c);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
-        input.setHint("xxxxxxxx-xxxx-…:fx");
-        input.setText(DeepL.getKey(c));
-        new AlertDialog.Builder(c)
-                .setTitle("Ключ DeepL API")
-                .setMessage("Ключ из личного кабинета DeepL (Account → API Keys). Хранится только на этом телефоне.")
-                .setView(input)
-                .setPositiveButton(android.R.string.ok, (d, w) -> {
-                    DeepL.setKey(c, input.getText().toString());
-                    if (then != null && !DeepL.getKey(c).isEmpty()) {
-                        then.run();
-                    }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        current = window;
+        try {
+            window.showAtLocation(root, Gravity.NO_GRAVITY, x, y);
+        } catch (Throwable e) {
+            current = null;
+        }
     }
 
     private static void refresh(final DocumentController controller) {
@@ -185,17 +199,19 @@ public class WordsMenu {
         }
     }
 
-    private static TextView button(final Context c, final String label) {
-        final TextView b = new TextView(c, null, 0, R.style.textLink);
-        b.setText(label);
-        b.setGravity(Gravity.CENTER);
-        b.setTextSize(15);
-        b.setMinHeight(Dips.dpToPx(44));
+    private static ImageView button(final Context c, final int icon, final String label, final int color,
+                                    final int size, final int pad) {
+        final ImageView b = new ImageView(c);
+        b.setImageResource(icon);
+        b.setColorFilter(color);
+        b.setPadding(pad, pad, pad, pad);
+        b.setContentDescription(label);
         b.setBackgroundResource(android.R.drawable.list_selector_background);
+        b.setLayoutParams(new LinearLayout.LayoutParams(size, size));
+        b.setOnLongClickListener(v -> {
+            Toast.makeText(c, label, Toast.LENGTH_SHORT).show();
+            return true;
+        });
         return b;
-    }
-
-    private static LinearLayout.LayoutParams weight() {
-        return new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
     }
 }

@@ -37,9 +37,6 @@ public class WordsActivity extends Activity {
 
         final LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.HORIZONTAL);
-        final Button key = new Button(this);
-        key.setText("Ключ DeepL");
-        key.setOnClickListener(v -> WordsMenu.askKey(this, null));
         final Button share = new Button(this);
         share.setText("Поделиться");
         share.setOnClickListener(v -> {
@@ -48,12 +45,11 @@ public class WordsActivity extends Activity {
             intent.putExtra(Intent.EXTRA_TEXT, UnknownWords.get().exportText());
             startActivity(Intent.createChooser(intent, "Мои слова"));
         });
-        actions.addView(key, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         actions.addView(share, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         root.addView(actions);
 
         empty = new TextView(this);
-        empty.setText("Пока пусто. Выделите слово в книге и нажмите «Отметить» или «Перевести».");
+        empty.setText("Пока пусто. Выделите слово в книге и нажмите кнопку отметки или перевода.");
         empty.setGravity(Gravity.CENTER);
         empty.setPadding(pad, pad * 2, pad, pad);
         root.addView(empty);
