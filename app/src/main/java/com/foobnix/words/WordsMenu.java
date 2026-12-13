@@ -12,18 +12,15 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.PopupMenu;
 import android.widget.PopupWindow;
 import android.widget.Toast;
 
 import com.foobnix.android.utils.Dips;
-import com.foobnix.model.AppData;
 import com.foobnix.model.AppState;
+import com.foobnix.pdf.info.DictsHelper;
 import com.foobnix.pdf.info.R;
 import com.foobnix.pdf.info.view.DragingDialogs;
 import com.foobnix.pdf.info.wrapper.DocumentController;
-
-import java.util.Map;
 
 public class WordsMenu {
 
@@ -51,7 +48,7 @@ public class WordsMenu {
         }
     }
 
-    public static void show(final FrameLayout anchor, final DocumentController controller) {
+    public static void show(final FrameLayout anchor, final DocumentController controller, final Runnable reloadUI) {
         dismiss();
         final String selected = AppState.get().selectedText == null ? "" : AppState.get().selectedText.trim();
         if (selected.isEmpty()) {
@@ -116,18 +113,19 @@ public class WordsMenu {
             if (UnknownWords.isWord(selected)) {
                 UnknownWords.get().add(selected, sentence, null, book);
             }
-            anchor.removeAllViews();
-            final PopupMenu popupMenu = new PopupMenu(c, v);
-            final Map<String, String> providers = AppData.get().getWebDictionaries(selected);
-            for (final String name : providers.keySet()) {
-                popupMenu.getMenu().add(name).setOnMenuItemClickListener(item -> {
-                    final String url = providers.get(name).trim();
-                    window.dismiss();
-                    DragingDialogs.dialogWebView(anchor, url);
-                    return false;
-                });
+            if (AppState.get().isRememberDictionary) {
+                window.dismiss();
+                DictsHelper.runIntent(activity, anchor, selected);
+                return;
             }
-            popupMenu.show();
+            replacing = true;
+            try {
+                window.dismiss();
+            } finally {
+                replacing = false;
+            }
+            AppState.get().selectedText = selected;
+            DragingDialogs.dialogSelectTextOriginal(anchor, controller, reloadUI);
         });
 
         copy.setOnClickListener(v -> {
