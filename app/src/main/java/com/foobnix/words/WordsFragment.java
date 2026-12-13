@@ -254,7 +254,7 @@ public class WordsFragment extends UIFragment<UnknownWords.Entry> {
         }
 
         final List<UnknownWords.Entry> list = new ArrayList<UnknownWords.Entry>(filter(all, scope));
-        sort(list, UnknownWords.get().getSort());
+        sort(list, UnknownWords.get().getSort(), scope == SCOPE_ALL ? null : bookPath, bookTitle);
         shown.clear();
         shown.addAll(list);
         adapter.notifyDataSetChanged();
@@ -264,14 +264,33 @@ public class WordsFragment extends UIFragment<UnknownWords.Entry> {
                 : scope == SCOPE_CHAPTER ? "В этой главе вы ещё не отмечали слова." : "В этой книге вы ещё не отмечали слова.");
     }
 
-    private static void sort(final List<UnknownWords.Entry> list, final int sort) {
-        if (sort == UnknownWords.SORT_ABC) {
+    private static void sort(final List<UnknownWords.Entry> list, final int sort, final String path, final String title) {
+        if (sort == UnknownWords.SORT_PLACE) {
+            Collections.sort(list, (a, b) -> {
+                final UnknownWords.Place pa = path == null ? a.first() : a.in(path, title);
+                final UnknownWords.Place pb = path == null ? b.first() : b.in(path, title);
+                if (pa == null || pb == null) {
+                    return pa == null ? (pb == null ? 0 : 1) : -1;
+                }
+                if (path == null) {
+                    final int byBook = bookName(pa).compareToIgnoreCase(bookName(pb));
+                    if (byBook != 0) {
+                        return byBook;
+                    }
+                }
+                return Float.compare(pa.percent, pb.percent);
+            });
+        } else if (sort == UnknownWords.SORT_ABC) {
             Collections.sort(list, (a, b) -> a.text.compareToIgnoreCase(b.text));
         } else if (sort == UnknownWords.SORT_OLDEST) {
             Collections.sort(list, (a, b) -> Long.compare(a.time, b.time));
         } else {
             Collections.sort(list, (a, b) -> Long.compare(b.time, a.time));
         }
+    }
+
+    private static String bookName(final UnknownWords.Place p) {
+        return p.title.isEmpty() ? new File(p.path).getName() : p.title;
     }
 
     static String plural(final int n) {
@@ -301,6 +320,7 @@ public class WordsFragment extends UIFragment<UnknownWords.Entry> {
         m.add(1, 4, 3, check(sort == UnknownWords.SORT_NEWEST) + "Сначала новые");
         m.add(1, 5, 4, check(sort == UnknownWords.SORT_OLDEST) + "Сначала старые");
         m.add(1, 6, 5, check(sort == UnknownWords.SORT_ABC) + "По алфавиту");
+        m.add(1, 9, 5, check(sort == UnknownWords.SORT_PLACE) + "По книгам и главам, по ходу чтения");
         m.add(2, 7, 6, "Поделиться списком");
         m.add(2, 8, 7, "Удалить слова из списка…");
         menu.setOnMenuItemClickListener(item -> {
@@ -325,6 +345,9 @@ public class WordsFragment extends UIFragment<UnknownWords.Entry> {
                     break;
                 case 6:
                     words.setSort(UnknownWords.SORT_ABC);
+                    break;
+                case 9:
+                    words.setSort(UnknownWords.SORT_PLACE);
                     break;
                 case 7:
                     share();
@@ -447,7 +470,10 @@ public class WordsFragment extends UIFragment<UnknownWords.Entry> {
                 if (where.length() > 0) {
                     where.append(", ");
                 }
-                where.append(p.title.isEmpty() ? new File(p.path).getName() : p.title);
+                where.append(bookName(p));
+                if (!p.chapterTitle.isEmpty()) {
+                    where.append(" · ").append(p.chapterTitle.trim());
+                }
             }
             final int start = s.length();
             s.append("\n").append(where);

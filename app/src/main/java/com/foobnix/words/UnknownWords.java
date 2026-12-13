@@ -43,6 +43,7 @@ public class UnknownWords {
     public static final int SORT_NEWEST = 0;
     public static final int SORT_OLDEST = 1;
     public static final int SORT_ABC = 2;
+    public static final int SORT_PLACE = 3;
 
     public static class Place {
         public String path = "";
